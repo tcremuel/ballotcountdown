@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ballot Countdowns (ACST)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #1a1a1a;
+        }
+        .container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+        .countdown-box {
+            margin-bottom: 2rem;
+        }
+        .countdown-box:last-child {
+            margin-bottom: 0;
+            padding-top: 2rem;
+            border-top: 1px solid #eee;
+        }
+        h2 {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #555;
+            margin-bottom: 0.5rem;
+        }
+        .date-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+        .timer {
+            font-family: monospace;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #007aff;
+        }
+        .expired {
+            color: #d93025;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="countdown-box">
+        <h2>Time till Ballot opens</h2>
+        <span class="date-label">20 April 2026 (ACST)</span>
+        <div id="open-timer" class="timer">Loading...</div>
+    </div>
+
+    <div class="countdown-box">
+        <h2>Time till Ballot closes</h2>
+        <span class="date-label">18 May 2026 (ACST)</span>
+        <div id="close-timer" class="timer">Loading...</div>
+    </div>
+</div>
+
+<script>
+    // Target dates in ISO format with ACST offset (+09:30)
+    const openDateStr = "2026-04-20T00:00:00+09:30";
+    const closeDateStr = "2026-05-18T23:59:59+09:30";
+
+    function updateCountdown(targetStr, elementId) {
+        const targetDate = new Date(targetStr).getTime();
+        const countdownElement = document.getElementById(elementId);
+        
+        function refresh() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                countdownElement.innerHTML = "CLOSED";
+                countdownElement.classList.add('expired');
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Padding with leading zeros for a cleaner look
+            const h = hours.toString().padStart(2, '0');
+            const m = minutes.toString().padStart(2, '0');
+            const s = seconds.toString().padStart(2, '0');
+
+            countdownElement.innerHTML = `${days}d ${h}h ${m}m ${s}s`;
+        }
+
+        setInterval(refresh, 1000);
+        refresh();
+    }
+
+    updateCountdown(openDateStr, "open-timer");
+    updateCountdown(closeDateStr, "close-timer");
+</script>
+
+</body>
+</html>
